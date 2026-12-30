@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+
+# Dependency install/build script policy:
+# - esbuild: native binary required by Vite
+# - argon2: password hashing (used from Phase 1)
+# - @scarf/scarf: telemetry-only script from @nestjs packages, must not run
+allowBuilds:
+  esbuild: true
+  argon2: true
+  '@scarf/scarf': false
+
+# @angular-devkit/core (transitive dep of @nestjs/cli) declares chokidar ^6
+# but @nestjs/cli ships chokidar 5 — harmless for our usage.
+peerDependencyRules:
+  allowedVersions:
+    chokidar: '5'

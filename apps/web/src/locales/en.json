@@ -1,0 +1,251 @@
+{
+  "app": {
+    "title": "English Vocabulary Trainer",
+    "subtitle": "Learn English words and phrases every day"
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "dashboard": "Dashboard",
+    "vocabulary": "My Vocabulary",
+    "study": "Study",
+    "aiGenerator": "AI Generator",
+    "statistics": "Statistics",
+    "settings": "Settings"
+  },
+  "common": {
+    "loading": "Loading…",
+    "back": "Back",
+    "demoBadge": "Demo"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist — check the address or head back to the dashboard.",
+    "backHome": "Back to dashboard",
+    "errorTitle": "Something went wrong",
+    "errorText": "An unexpected error occurred. Try returning to the dashboard."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ru": "Russian"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "guest": {
+    "active": "Guest Demo",
+    "banner": "You are exploring demo data. Progress is not saved.",
+    "bannerShort": "Demo data — register to keep your progress.",
+    "continue": "Continue as Guest",
+    "exit": "Exit demo",
+    "ctaRegister": "Register",
+    "landingNote": "Guest mode shows a curated demo vocabulary and sample statistics — no account needed."
+  },
+  "auth": {
+    "accountTitle": "Account",
+    "loginTitle": "Sign in",
+    "loginAction": "Sign in",
+    "loginLink": "Sign in",
+    "registerTitle": "Create account",
+    "registerAction": "Register",
+    "registerLink": "Register",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "8–72 characters",
+    "displayName": "Display name",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?",
+    "notSignedIn": "You are not signed in.",
+    "signedInAs": "Signed in as {{name}} ({{email}})",
+    "logoutAction": "Sign out",
+    "submitting": "Sending…"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}!",
+    "welcomeGuest": "Welcome to the demo!",
+    "totalWords": "Total words",
+    "new": "New",
+    "learning": "Learning",
+    "mastered": "Mastered",
+    "startStudying": "Start Studying",
+    "addWord": "Add Word",
+    "exploreVocabulary": "Explore Vocabulary",
+    "emptyTitle": "No words yet",
+    "emptyText": "Add your first word to start learning.",
+    "recentActivity": "Recent activity",
+    "recentSessionsTitle": "Recent sessions",
+    "recentWordsTitle": "Recently added",
+    "sessionResult": "{{correct}}/{{total}} correct",
+    "noActivity": "Nothing yet — start your first session!",
+    "loadError": "Failed to load the dashboard."
+  },
+  "vocabulary": {
+    "title": "My Vocabulary",
+    "searchPlaceholder": "Search by word or translation…",
+    "add": "Add word",
+    "addDescription": "Fill in the fields and save. Duplicates in your vocabulary are rejected.",
+    "edit": "Edit word",
+    "editDescription": "Update any field. The word must stay unique in your vocabulary.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "deleteConfirmTitle": "Delete word?",
+    "deleteConfirmText": "“{{word}}” will be removed from your vocabulary. This cannot be undone.",
+    "empty": "Your vocabulary is empty.",
+    "emptyHint": "Add your first word — manually now, or with the AI generator later.",
+    "loadError": "Failed to load the vocabulary.",
+    "retry": "Retry",
+    "clearFilters": "Clear filters",
+    "total": "{{total}} words",
+    "page": "Page {{page}} of {{pages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "toggleOrder": "Toggle sort order",
+    "filters": {
+      "allStatuses": "All statuses",
+      "allLevels": "All levels"
+    },
+    "sort": {
+      "createdAt": "Date added",
+      "word": "Word",
+      "level": "Level",
+      "status": "Status"
+    },
+    "field": {
+      "word": "Word",
+      "translation": "Translation",
+      "definition": "Definition",
+      "transcription": "Transcription",
+      "partOfSpeech": "Part of speech",
+      "example": "Example",
+      "exampleTranslation": "Example translation",
+      "level": "Level",
+      "status": "Status"
+    },
+    "pos": {
+      "noun": "Noun",
+      "verb": "Verb",
+      "adjective": "Adjective",
+      "adverb": "Adverb",
+      "phrase": "Phrase",
+      "preposition": "Preposition",
+      "other": "Other"
+    },
+    "validation": {
+      "wordRequired": "Word is required",
+      "wordMax": "Word must be at most 100 characters",
+      "translationRequired": "Translation is required",
+      "translationMax": "Translation must be at most 200 characters",
+      "definitionMax": "Definition must be at most 2000 characters",
+      "transcriptionMax": "Transcription must be at most 100 characters",
+      "exampleMax": "Must be at most 500 characters"
+    },
+    "comingSoon": "Vocabulary management arrives in Phase 3.",
+    "noMatches": "Nothing matches your search.",
+    "demoNote": "This is a read-only curated demo set.",
+    "deleteFailed": "Failed to delete the word",
+    "status": {
+      "NEW": "New",
+      "LEARNING": "Learning",
+      "MASTERED": "Mastered"
+    }
+  },
+  "study": {
+    "title": "Study",
+    "chooseMode": "Exercise mode",
+    "modeEnRu": "English → Russian",
+    "modeRuEn": "Russian → English",
+    "modeMultiple": "Multiple choice",
+    "count": "Words per session",
+    "statusFilter": "Filter by status",
+    "creating": "Starting…",
+    "serverError": "Failed to start the session.",
+    "start": "Start",
+    "reveal": "Show answer",
+    "iKnow": "I know",
+    "iDontKnow": "I don't know",
+    "selfAssessed": "Self-assessed answer",
+    "next": "Next",
+    "finish": "Finish",
+    "correct": "Correct!",
+    "incorrect": "Not quite.",
+    "correctAnswer": "Correct answer: {{answer}}",
+    "summaryTitle": "Session complete",
+    "summaryCorrect": "{{correct}} of {{total}} correct",
+    "again": "Practice again",
+    "backToSetup": "Change settings",
+    "progress": "Card {{current}} of {{total}}",
+    "progressBar": "Session progress",
+    "selectStatusHint": "Select at least one word status to start a session.",
+    "comingSoon": "Personal study sessions arrive in Phase 4.",
+    "tryDemoNote": "Meanwhile, you can try the demo from the Guest mode."
+  },
+  "stats": {
+    "title": "Statistics",
+    "totalWords": "Total words",
+    "newWords": "New words",
+    "learningWords": "Learning",
+    "masteredWords": "Mastered",
+    "sessionsCompleted": "Sessions completed",
+    "known": "Known answers",
+    "unknown": "Unknown answers",
+    "recentActivity": "Recent activity",
+    "noActivity": "No activity yet."
+  },
+  "activity": {
+    "session": "Study session",
+    "added": "Added words",
+    "mastered": "Mastered a word"
+  },
+  "generator": {
+    "title": "AI Vocabulary Generator",
+    "count": "Number of entries (1–10)",
+    "level": "CEFR level",
+    "topic": "Topic",
+    "customTopic": "Custom topic",
+    "type": "Content type",
+    "typeWord": "Word",
+    "typePhrase": "Phrase",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "generateError": "Failed to generate entries.",
+    "enrich": "Auto-fill",
+    "edit": "Edit",
+    "done": "Done",
+    "selectToSave": "Generated entries — select what to keep",
+    "save": "Save selected",
+    "saveError": "Failed to save entries.",
+    "saveSummary": "Saved: {{saved}} · already in vocabulary: {{duplicates}} · failed: {{failed}}",
+    "topics": {
+      "business": "Business",
+      "daily": "Daily Life",
+      "technology": "Technology",
+      "travel": "Travel",
+      "education": "Education",
+      "work": "Work",
+      "custom": "Custom…"
+    },
+    "saveNoteGuest": "Register to save generated entries.",
+    "saveNoteAuthed": "Saving generated entries arrives in Phase 6.",
+    "demoNote": "Demo mode returns sample entries without calling a real AI service."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Interface language",
+    "languageNoteUser": "Saved to your profile.",
+    "languageNoteGuest": "Saved in this browser.",
+    "theme": "Theme",
+    "profile": "Profile",
+    "guestNote": "You are in Guest mode. Settings apply to this browser only."
+  },
+  "health": {
+    "title": "API status",
+    "loading": "Checking connection…",
+    "ok": "API is up",
+    "error": "API is unreachable"
+  }
+}
