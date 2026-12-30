@@ -37,17 +37,21 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  // In production the API and the frontend live on different sites
+  // (Render + Vercel), so the cross-site refresh cookie must use
+  // SameSite=None together with Secure. Locally (same site) lax is safer.
   private cookieOptions(): {
     httpOnly: true;
     secure: boolean;
-    sameSite: 'lax';
+    sameSite: 'lax' | 'none';
     path: string;
     maxAge?: number;
   } {
+    const production = this.config.get('NODE_ENV') === 'production';
     return {
       httpOnly: true,
-      secure: this.config.get('NODE_ENV') === 'production',
-      sameSite: 'lax',
+      secure: production,
+      sameSite: production ? 'none' : 'lax',
       path: '/api/v1/auth',
     };
   }
