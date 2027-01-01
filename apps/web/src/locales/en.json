@@ -243,7 +243,7 @@
     "guestNote": "You are in Guest mode. Settings apply to this browser only."
   },
   "server": {
-    "waking": "Server is waking up... — this can take up to a minute on the first request after a period of inactivity"
+    "waking": "Waking up the server after inactivity — the first request can take up to 60 seconds…"
   },
   "health": {
     "title": "API status",
