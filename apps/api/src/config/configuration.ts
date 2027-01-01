@@ -1,10 +1,12 @@
 // Central, typed application configuration loaded from environment variables.
 
+import { parseAllowedOrigins } from '../common/parse-allowed-origins';
+
 export const appConfigLoader = () => ({
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: parseInt(process.env.PORT ?? '3000', 10),
   DATABASE_URL: process.env.DATABASE_URL ?? '',
-  FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN ?? '',
+  FRONTEND_ORIGIN: parseAllowedOrigins(process.env.FRONTEND_ORIGIN ?? ''),
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET ?? '',
   JWT_ACCESS_TTL: process.env.JWT_ACCESS_TTL ?? '15m',
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET ?? '',
