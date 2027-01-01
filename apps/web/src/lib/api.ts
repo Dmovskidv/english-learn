@@ -62,8 +62,8 @@ export function setAccessToken(token: string | null): void {
 export interface UserProfile {
   id: string;
   email: string;
-  displayName: string;
-  preferredLanguage: string;
+  name: string;
+  language: string;
 }
 
 export interface AuthSession {

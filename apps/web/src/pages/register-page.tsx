@@ -11,7 +11,7 @@ import { Label } from '../components/ui/label';
 export function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [displayName, setDisplayName] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await authApi.register({ email, password, displayName });
+      await authApi.register({ email, password, name });
       void navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -38,15 +38,15 @@ export function RegisterPage() {
 
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="register-name">{t('auth.displayName')}</Label>
+          <Label htmlFor="register-name">{t('auth.name')}</Label>
           <Input
             id="register-name"
             type="text"
             required
             maxLength={100}
             autoComplete="name"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1.5">

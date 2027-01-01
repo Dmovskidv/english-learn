@@ -1,7 +1,7 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
+import { FindOperator, Repository } from 'typeorm';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -24,14 +24,33 @@ function createRefreshRepoMock() {
       return Promise.resolve();
     }),
     update: jest.fn((criteria: Record<string, unknown>, patch: Record<string, unknown>) => {
+      let affected = 0;
       for (const session of sessions) {
-        if (criteria.id && session.id === criteria.id) Object.assign(session, patch);
-        if (criteria.tokenHash && session.tokenHash === criteria.tokenHash) {
-          Object.assign(session, patch);
+        if (criteria.id !== undefined && session.id !== criteria.id) continue;
+        if (criteria.tokenHash !== undefined && session.tokenHash !== criteria.tokenHash) continue;
+        if (criteria.userId !== undefined && session.userId !== criteria.userId) continue;
+        // criteria.revokedAt is IsNull(): only still-active sessions match.
+        if ('revokedAt' in criteria && session.revokedAt !== null) continue;
+        Object.assign(session, patch);
+        affected++;
+      }
+      return Promise.resolve({ affected });
+    }),
+    delete: jest.fn((criteria: Record<string, unknown>) => {
+      // criteria.expiresAt is LessThan(new Date()): delete only expired sessions.
+      const expiresAt = criteria.expiresAt as FindOperator<Date> | undefined;
+      const cutoff = expiresAt ? new Date(expiresAt.value).getTime() : undefined;
+      for (let i = sessions.length - 1; i >= 0; i--) {
+        const session = sessions[i];
+        if (criteria.userId !== undefined && session.userId !== criteria.userId) continue;
+        if (
+          cutoff &&
+          session.expiresAt instanceof Date &&
+          session.expiresAt.getTime() >= cutoff
+        ) {
+          continue;
         }
-        if (criteria.userId && session.userId === criteria.userId) {
-          Object.assign(session, patch);
-        }
+        sessions.splice(i, 1);
       }
       return Promise.resolve();
     }),
@@ -42,9 +61,9 @@ function createUser(overrides: Partial<User> = {}): User {
   return {
     id: 'user-1',
     email: 'alice@example.com',
-    passwordHash: '$argon2id$hash',
-    displayName: 'Alice',
-    preferredLanguage: 'en',
+    password: '$argon2id$hash',
+    name: 'Alice',
+    language: 'en',
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -63,8 +82,8 @@ function createAuthService(options: {
   const refreshRepo = options.refreshRepo ?? createRefreshRepoMock();
   const usersService = options.users ?? {
     findByEmail: jest.fn().mockResolvedValue(options.findByEmailResult ?? null),
-    createUser: jest.fn(async (input: { email: string; passwordHash: string; displayName: string }) =>
-      createUser({ email: input.email, passwordHash: input.passwordHash, displayName: input.displayName }),
+    createUser: jest.fn(async (input: { email: string; password: string; name: string }) =>
+      createUser({ email: input.email, password: input.password, name: input.name }),
     ),
     findById: jest.fn(),
   };
@@ -85,7 +104,7 @@ function createAuthService(options: {
 const registerDto: RegisterDto = {
   email: 'Alice@Example.com ',
   password: 'correct-horse-battery',
-  displayName: '  Alice  ',
+  name: '  Alice  ',
 } as RegisterDto;
 
 const loginDto: LoginDto = { email: 'Alice@Example.com', password: 'pw' } as LoginDto;
@@ -98,7 +117,7 @@ describe('AuthService', () => {
       const result = await service.register(registerDto);
 
       expect(usersService.createUser).toHaveBeenCalledWith(
-        expect.objectContaining({ email: 'alice@example.com', displayName: '  Alice  ' }),
+        expect.objectContaining({ email: 'alice@example.com', name: '  Alice  ' }),
       );
       expect(result.accessToken).toBe('jwt-token');
       expect(result.refreshToken).toEqual(expect.any(String));

@@ -2,8 +2,13 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { normalizeWord } from '../../common/normalize-word';
-import { ListVocabularyQueryDto, UpdateVocabularyDto } from './dto/vocabulary.dto';
-import { CreateVocabularyDto } from './dto/vocabulary.dto';
+import { isUniqueViolation } from '../../common/db.util';
+import {
+  CreateVocabularyDto,
+  ListVocabularyQueryDto,
+  UpdateVocabularyDto,
+  VocabularySortField,
+} from './dto/vocabulary.dto';
 import { Vocabulary } from './vocabulary.entity';
 
 export interface VocabularyPage {
@@ -13,6 +18,14 @@ export interface VocabularyPage {
   limit: number;
   pages: number;
 }
+
+/** Whitelisted entity columns for user-supplied sortBy — never interpolate the raw input. */
+const SORT_COLUMNS: Record<VocabularySortField, string> = {
+  createdAt: 'entry.createdAt',
+  word: 'entry.word',
+  level: 'entry.level',
+  status: 'entry.status',
+};
 
 @Injectable()
 export class VocabularyService {
@@ -44,7 +57,7 @@ export class VocabularyService {
 
     const sortBy = query.sortBy ?? 'createdAt';
     const sortOrder = query.sortOrder ?? 'DESC';
-    qb.orderBy(`entry.${sortBy}`, sortOrder);
+    qb.orderBy(SORT_COLUMNS[sortBy], sortOrder);
 
     const [items, total] = await qb
       .skip((page - 1) * limit)
@@ -79,7 +92,15 @@ export class VocabularyService {
       level: dto.level ?? null,
       status: 'NEW',
     });
-    return this.vocabularyRepo.save(entry);
+    try {
+      return await this.vocabularyRepo.save(entry);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        // Concurrent create raced past assertNoDuplicate: the unique index won.
+        throw new ConflictException('This word is already in your vocabulary');
+      }
+      throw error;
+    }
   }
 
   async update(userId: string, id: string, dto: UpdateVocabularyDto): Promise<Vocabulary> {
@@ -102,7 +123,15 @@ export class VocabularyService {
     if (dto.level !== undefined) entry.level = dto.level;
     if (dto.status !== undefined) entry.status = dto.status as Vocabulary['status'];
 
-    return this.vocabularyRepo.save(entry);
+    try {
+      return await this.vocabularyRepo.save(entry);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        // Concurrent update raced past assertNoDuplicate: the unique index won.
+        throw new ConflictException('This word is already in your vocabulary');
+      }
+      throw error;
+    }
   }
 
   async remove(userId: string, id: string): Promise<void> {

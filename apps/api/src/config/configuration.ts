@@ -9,7 +9,6 @@ export const appConfigLoader = () => ({
   FRONTEND_ORIGIN: parseAllowedOrigins(process.env.FRONTEND_ORIGIN ?? ''),
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET ?? '',
   JWT_ACCESS_TTL: process.env.JWT_ACCESS_TTL ?? '15m',
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET ?? '',
   JWT_REFRESH_TTL: process.env.JWT_REFRESH_TTL ?? '30d',
   AI_PROVIDER: process.env.AI_PROVIDER ?? 'mock',
   OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? '',

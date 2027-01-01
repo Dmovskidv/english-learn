@@ -4,7 +4,6 @@ process.env.PORT ??= '3000';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/vocabulary';
 process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-0123456789abcdef';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-0123456789abcdef';
 
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -40,12 +39,12 @@ describe('Auth (e2e)', () => {
     const email = uniqueEmail('register');
     const response = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Alice' })
+      .send({ email, password: 'correct-horse-battery', name: 'Alice' })
       .expect(201);
 
     expect(response.body.accessToken).toEqual(expect.any(String));
-    expect(response.body.user).toMatchObject({ email, displayName: 'Alice' });
-    expect(response.body.user).not.toHaveProperty('passwordHash');
+    expect(response.body.user).toMatchObject({ email, name: 'Alice' });
+    expect(response.body.user).not.toHaveProperty('password');
 
     const cookies = response.headers['set-cookie'] as unknown as string[];
     const refreshCookie = cookies.find((c) => c.startsWith(`${REFRESH_COOKIE}=`));
@@ -58,12 +57,12 @@ describe('Auth (e2e)', () => {
     const email = uniqueEmail('duplicate');
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Bob' })
+      .send({ email, password: 'correct-horse-battery', name: 'Bob' })
       .expect(201);
 
     const response = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'another-password', displayName: 'Bob' })
+      .send({ email, password: 'another-password', name: 'Bob' })
       .expect(409);
     expect(response.body.message).toContain('already registered');
   });
@@ -71,7 +70,7 @@ describe('Auth (e2e)', () => {
   it('rejects registration with validation errors (400)', async () => {
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email: 'not-an-email', password: 'short', displayName: '' })
+      .send({ email: 'not-an-email', password: 'short', name: '' })
       .expect(400);
   });
 
@@ -79,7 +78,7 @@ describe('Auth (e2e)', () => {
     const email = uniqueEmail('login');
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Carol' })
+      .send({ email, password: 'correct-horse-battery', name: 'Carol' })
       .expect(201);
 
     const loginResponse = await request(app.getHttpServer())
@@ -93,15 +92,15 @@ describe('Auth (e2e)', () => {
       .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${loginResponse.body.accessToken}`)
       .expect(200);
-    expect(meResponse.body).toMatchObject({ email, displayName: 'Carol' });
-    expect(meResponse.body).not.toHaveProperty('passwordHash');
+    expect(meResponse.body).toMatchObject({ email, name: 'Carol' });
+    expect(meResponse.body).not.toHaveProperty('password');
   });
 
   it('rejects login with wrong password (401) and unknown email (401)', async () => {
     const email = uniqueEmail('badlogin');
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Dave' })
+      .send({ email, password: 'correct-horse-battery', name: 'Dave' })
       .expect(201);
 
     await request(app.getHttpServer())
@@ -123,7 +122,7 @@ describe('Auth (e2e)', () => {
     const email = uniqueEmail('refresh');
     const registerResponse = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Erin' })
+      .send({ email, password: 'correct-horse-battery', name: 'Erin' })
       .expect(201);
 
     const firstCookie = (registerResponse.headers['set-cookie'] as unknown as string[]).find((c) =>
@@ -158,11 +157,45 @@ describe('Auth (e2e)', () => {
     await request(app.getHttpServer()).post('/api/v1/auth/refresh').expect(401);
   });
 
+  it('blocks refresh requests from disallowed origins (CSRF protection)', async () => {
+    const email = uniqueEmail('csrf');
+    const registerResponse = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ email, password: 'correct-horse-battery', name: 'Grace' })
+      .expect(201);
+
+    const cookie = (registerResponse.headers['set-cookie'] as unknown as string[]).find((c) =>
+      c.startsWith(`${REFRESH_COOKIE}=`),
+    )!;
+
+    // Attacker site: Origin outside the allowlist.
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', cookie)
+      .set('Origin', 'https://evil.example.com')
+      .expect(403);
+
+    // Opaque origin (sandboxed iframe, redirect): also rejected.
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', cookie)
+      .set('Origin', 'null')
+      .expect(403);
+
+    // A request from the frontend origin (even cross-site to the API,
+    // as in production) still passes and rotates the token.
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', cookie)
+      .set('Origin', process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173')
+      .expect(200);
+  });
+
   it('logout revokes the session and clears the cookie', async () => {
     const email = uniqueEmail('logout');
     const registerResponse = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
-      .send({ email, password: 'correct-horse-battery', displayName: 'Frank' })
+      .send({ email, password: 'correct-horse-battery', name: 'Frank' })
       .expect(201);
 
     const cookie = (registerResponse.headers['set-cookie'] as unknown as string[]).find((c) =>

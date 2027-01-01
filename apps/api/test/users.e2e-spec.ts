@@ -4,7 +4,6 @@ process.env.PORT ??= '3000';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/vocabulary';
 process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-0123456789abcdef';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-0123456789abcdef';
 
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -34,7 +33,7 @@ describe('Users (e2e)', () => {
       .send({
         email: uniqueEmail(),
         password: 'correct-horse-battery',
-        displayName: 'Lang Tester',
+        name: 'Lang Tester',
       })
       .expect(201);
     accessToken = registerResponse.body.accessToken;
@@ -48,24 +47,24 @@ describe('Users (e2e)', () => {
     const response = await request(app.getHttpServer())
       .patch('/api/v1/users/me')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({ preferredLanguage: 'ru' })
+      .send({ language: 'ru' })
       .expect(200);
 
-    expect(response.body).toMatchObject({ preferredLanguage: 'ru' });
+    expect(response.body).toMatchObject({ language: 'ru' });
   });
 
   it('rejects an unsupported language with 400', async () => {
     await request(app.getHttpServer())
       .patch('/api/v1/users/me')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({ preferredLanguage: 'de' })
+      .send({ language: 'de' })
       .expect(400);
   });
 
   it('rejects unauthenticated requests with 401', async () => {
     await request(app.getHttpServer())
       .patch('/api/v1/users/me')
-      .send({ preferredLanguage: 'ru' })
+      .send({ language: 'ru' })
       .expect(401);
   });
 });

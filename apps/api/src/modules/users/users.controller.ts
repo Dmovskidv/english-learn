@@ -23,9 +23,9 @@ export class UsersController {
     @CurrentUser() authUser: AuthUser,
     @Body() dto: UpdateUserDto,
   ): Promise<UserProfileDto> {
-    const user = await this.usersService.updatePreferredLanguage(
+    const user = await this.usersService.updateLanguage(
       authUser.id,
-      dto.preferredLanguage,
+      dto.language,
     );
     if (!user) {
       throw new UnauthorizedException('User no longer exists');

@@ -62,7 +62,7 @@ export function AppShell() {
             {meQuery.data ? (
               <div className="flex items-center gap-2">
                 <div className="flex min-w-0 flex-col items-end leading-tight">
-                  <span className="text-sm font-medium text-foreground">{meQuery.data.displayName}</span>
+                  <span className="text-sm font-medium text-foreground">{meQuery.data.name}</span>
                   <span className="truncate text-xs text-muted-foreground">{meQuery.data.email}</span>
                 </div>
                 <Button

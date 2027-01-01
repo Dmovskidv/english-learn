@@ -4,7 +4,6 @@ process.env.PORT ??= '3000';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/vocabulary';
 process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-0123456789abcdef';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-0123456789abcdef';
 process.env.AI_PROVIDER ??= 'mock';
 
 import { INestApplication } from '@nestjs/common';
@@ -32,7 +31,7 @@ describe('AI generator (e2e, mock mode)', () => {
       .send({
         email: uniqueEmail('AiUser'),
         password: 'correct-horse-battery',
-        displayName: 'Ai User',
+        name: 'Ai User',
       })
       .expect(201);
     token = registerResponse.body.accessToken as string;

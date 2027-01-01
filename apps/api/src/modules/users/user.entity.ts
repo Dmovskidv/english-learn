@@ -9,14 +9,14 @@ export class User {
   email!: string;
 
   /** Argon2id hash; never exposed through the API. */
-  @Column({ type: 'varchar', length: 255, name: 'password_hash' })
-  passwordHash!: string;
+  @Column({ type: 'varchar', length: 255, name: 'password' })
+  password!: string;
 
-  @Column({ type: 'varchar', length: 100, name: 'display_name' })
-  displayName!: string;
+  @Column({ type: 'varchar', length: 100, name: 'name' })
+  name!: string;
 
-  @Column({ type: 'varchar', length: 5, name: 'preferred_language', default: 'en' })
-  preferredLanguage!: string;
+  @Column({ type: 'varchar', length: 5, name: 'language', default: 'en' })
+  language!: string;
 
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt!: Date;

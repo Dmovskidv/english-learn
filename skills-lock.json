@@ -28,6 +28,13 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     },
+    "nestjs-best-practices": {
+      "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
+      "computedHash": "15dfabf74412bab8e6232cbe111b56048aac496d2f151a08995f305475d82fad",
+      "skillPath": "skills/nestjs-best-practices/SKILL.md",
+      "source": "Kadajett/agent-nestjs-skills",
+      "sourceType": "github"
+    },
     "slides": {
       "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
       "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287",

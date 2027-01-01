@@ -54,7 +54,7 @@
     "email": "Email",
     "password": "Password",
     "passwordHint": "8–72 characters",
-    "displayName": "Display name",
+    "name": "Display name",
     "noAccount": "No account yet?",
     "hasAccount": "Already have an account?",
     "notSignedIn": "You are not signed in.",

@@ -4,7 +4,6 @@ process.env.PORT ??= '3000';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/vocabulary';
 process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-0123456789abcdef';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-0123456789abcdef';
 
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

@@ -27,14 +27,14 @@ describe('UsersService', () => {
 
     await service.createUser({
       email: '  Bob@Example.COM  ',
-      passwordHash: 'hash',
-      displayName: '  Bob ',
+      password: 'hash',
+      name: '  Bob ',
     });
 
     expect(repo.create).toHaveBeenCalledWith({
       email: 'bob@example.com',
-      passwordHash: 'hash',
-      displayName: 'Bob',
+      password: 'hash',
+      name: 'Bob',
     });
     expect(repo.save).toHaveBeenCalled();
   });
@@ -53,18 +53,18 @@ describe('UsersService', () => {
     repo.preload = jest.fn(async (input: Partial<User>) => ({
       id: input.id,
       email: 'a@b.c',
-      passwordHash: 'hash',
-      displayName: 'A',
+      password: 'hash',
+      name: 'A',
       createdAt: new Date(),
       updatedAt: new Date(),
       ...input,
     }) as User);
     const service = new UsersService(repo as never);
 
-    const result = await service.updatePreferredLanguage('user-1', 'ru');
+    const result = await service.updateLanguage('user-1', 'ru');
 
-    expect(repo.preload).toHaveBeenCalledWith({ id: 'user-1', preferredLanguage: 'ru' });
-    expect(result?.preferredLanguage).toBe('ru');
+    expect(repo.preload).toHaveBeenCalledWith({ id: 'user-1', language: 'ru' });
+    expect(result?.language).toBe('ru');
   });
 
   it('returns null when the user does not exist', async () => {
@@ -72,6 +72,6 @@ describe('UsersService', () => {
     repo.preload = jest.fn().mockResolvedValue(null);
     const service = new UsersService(repo as never);
 
-    await expect(service.updatePreferredLanguage('missing', 'ru')).resolves.toBeNull();
+    await expect(service.updateLanguage('missing', 'ru')).resolves.toBeNull();
   });
 });

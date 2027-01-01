@@ -54,7 +54,7 @@
     "email": "Email",
     "password": "Пароль",
     "passwordHint": "8–72 символа",
-    "displayName": "Имя",
+    "name": "Имя",
     "noAccount": "Ещё нет аккаунта?",
     "hasAccount": "Уже есть аккаунт?",
     "notSignedIn": "Вы не вошли в систему.",

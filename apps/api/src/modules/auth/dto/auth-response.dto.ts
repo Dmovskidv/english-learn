@@ -9,10 +9,10 @@ export class UserProfileDto implements UserProfile {
   email!: string;
 
   @ApiProperty()
-  displayName!: string;
+  name!: string;
 
   @ApiProperty()
-  preferredLanguage!: string;
+  language!: string;
 }
 
 export class AuthResponseDto {

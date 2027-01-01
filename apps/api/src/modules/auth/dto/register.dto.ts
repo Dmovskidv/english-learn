@@ -14,7 +14,7 @@ export class RegisterDto {
 
   @ApiProperty({ minLength: 1, maxLength: 100, example: 'Alice' })
   @IsString()
-  @IsNotEmpty({ message: 'displayName must not be empty' })
-  @MaxLength(100, { message: 'displayName must be at most 100 characters long' })
-  displayName!: string;
+  @IsNotEmpty({ message: 'name must not be empty' })
+  @MaxLength(100, { message: 'name must be at most 100 characters long' })
+  name!: string;
 }

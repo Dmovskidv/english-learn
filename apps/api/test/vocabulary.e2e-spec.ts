@@ -4,7 +4,6 @@ process.env.PORT ??= '3000';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/vocabulary';
 process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-0123456789abcdef';
-process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-0123456789abcdef';
 
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,7 +21,7 @@ async function registerAndLogin(app: INestApplication, label: string): Promise<s
     .send({
       email: uniqueEmail(label),
       password: 'correct-horse-battery',
-      displayName: label,
+      name: label,
     })
     .expect(201);
   return response.body.accessToken as string;
@@ -74,7 +73,7 @@ describe('Vocabulary (e2e)', () => {
       status: 'NEW',
     });
     expect(response.body.userId).toBeDefined();
-    expect(response.body).not.toHaveProperty('passwordHash');
+    expect(response.body).not.toHaveProperty('password');
     entryAId = response.body.id;
   });
 

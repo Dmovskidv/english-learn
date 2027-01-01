@@ -552,13 +552,13 @@ Suggested columns:
 
 - `id`
 - `email` (unique, normalized)
-- `passwordHash`
-- `displayName`
-- `preferredLanguage`
+- `password`
+- `name`
+- `language`
 - `createdAt`
 - `updatedAt`
 
-Never return `passwordHash` in API responses.
+Never return `password` (Argon2id hash) in API responses.
 
 ### 8.2 Vocabulary
 

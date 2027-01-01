@@ -7,6 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { shuffle } from './shuffle.util';
+import { isUniqueViolation } from '../../common/db.util';
 import { LearningSession, SessionMode } from './learning-session.entity';
 import { LearningAnswer, AnswerResult } from './learning-answer.entity';
 import { StartSessionDto, SubmitAnswerDto } from './dto/study.dto';
@@ -154,15 +155,39 @@ export class LearningService {
     }
 
     const answer = await this.dataSource.transaction(async (manager) => {
-      const saved = await manager.save(
-        manager.create(LearningAnswer, {
-          sessionId: session.id,
-          userId,
-          vocabularyId: entry.id,
-          answerType: dto.answerType as LearningAnswer['answerType'],
-          result,
-        }),
-      );
+      // Re-read under a row lock: concurrent submits must serialize here,
+      // otherwise the JS-side counters would silently lose updates.
+      const locked = await manager.findOne(LearningSession, {
+        where: { id: session.id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!locked) {
+        throw new NotFoundException('Study session not found');
+      }
+      if (locked.completedAt) {
+        throw new ConflictException('This session is already completed');
+      }
+
+      let saved: LearningAnswer;
+      try {
+        saved = await manager.save(
+          manager.create(LearningAnswer, {
+            sessionId: locked.id,
+            userId,
+            vocabularyId: entry.id,
+            answerType: dto.answerType as LearningAnswer['answerType'],
+            result,
+          }),
+        );
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          // The pre-check above raced with a concurrent identical answer.
+          throw new ConflictException(
+            'An answer for this word is already submitted in this session',
+          );
+        }
+        throw error;
+      }
 
       // Status transition + session counters in the same transaction.
       const known = KNOWN_RESULTS.includes(result);
@@ -172,17 +197,17 @@ export class LearningService {
         await manager.update(Vocabulary, { id: entry.id }, { status: nextStatus });
       }
 
-      const completedQuestions = session.completedQuestions + 1;
-      const correctCount = session.correctCount + (known ? 1 : 0);
-      const incorrectCount = session.incorrectCount + (known ? 0 : 1);
+      const completedQuestions = locked.completedQuestions + 1;
+      const correctCount = locked.correctCount + (known ? 1 : 0);
+      const incorrectCount = locked.incorrectCount + (known ? 0 : 1);
       await manager.update(
         LearningSession,
-        { id: session.id },
+        { id: locked.id },
         {
           completedQuestions,
           correctCount,
           incorrectCount,
-          completedAt: completedQuestions >= session.totalQuestions ? new Date() : null,
+          completedAt: completedQuestions >= locked.totalQuestions ? new Date() : null,
         },
       );
 

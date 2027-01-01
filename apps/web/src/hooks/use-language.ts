@@ -31,8 +31,8 @@ export function useLanguage() {
 }
 
 /** Applies the language stored on the user profile (after login/registration). */
-export function syncLanguageFromUser(user: Pick<UserProfile, 'preferredLanguage'>): void {
-  applyUserLanguage(user.preferredLanguage);
+export function syncLanguageFromUser(user: Pick<UserProfile, 'language'>): void {
+  applyUserLanguage(user.language);
 }
 
 export { i18n };

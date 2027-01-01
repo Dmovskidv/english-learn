@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'node:crypto';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, LessThan, Repository } from 'typeorm';
 import { parseDurationToMs } from '../../common/parse-duration';
 import { sha256 } from '../../common/crypto.util';
 import { LoginDto } from './dto/login.dto';
@@ -43,8 +43,8 @@ export class AuthService {
     }
     const user = await this.usersService.createUser({
       email,
-      passwordHash: await hashPassword(dto.password),
-      displayName: dto.displayName,
+      password: await hashPassword(dto.password),
+      name: dto.name,
     });
     return this.issueTokens(user);
   }
@@ -52,7 +52,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthSession> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.usersService.findByEmail(email);
-    if (!user || !(await verifyPassword(dto.password, user.passwordHash))) {
+    if (!user || !(await verifyPassword(dto.password, user.password))) {
       // Same message for unknown email and wrong password (no account enumeration).
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -82,10 +82,16 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token has expired');
     }
 
-    await this.refreshSessions.update(
-      { id: session.id },
-      { revokedAt: new Date() }, // rotate: old token is invalid from now on
+    // Rotate atomically: a concurrent request with the same token must lose
+    // this race and be treated as reuse (token-theft response).
+    const rotated = await this.refreshSessions.update(
+      { id: session.id, revokedAt: IsNull() },
+      { revokedAt: new Date() },
     );
+    if (!rotated.affected) {
+      await this.revokeAllSessions(session.userId);
+      throw new UnauthorizedException('Refresh token has been revoked');
+    }
     return this.issueTokens(session.user);
   }
 
@@ -100,6 +106,9 @@ export class AuthService {
   }
 
   private async issueTokens(user: User): Promise<AuthSession> {
+    // Lazy cleanup: drop this user's expired sessions so the table doesn't grow unbounded.
+    await this.refreshSessions.delete({ userId: user.id, expiresAt: LessThan(new Date()) });
+
     const accessToken = await this.jwt.signAsync({ sub: user.id, email: user.email });
     const refreshToken = randomBytes(48).toString('base64url');
     const ttlMs = parseDurationToMs(this.config.get<string>('JWT_REFRESH_TTL') ?? '30d');

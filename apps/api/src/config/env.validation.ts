@@ -13,7 +13,6 @@ export const envValidationSchema = Joi.object({
 
   JWT_ACCESS_SECRET: Joi.string().min(16).required(),
   JWT_ACCESS_TTL: Joi.string().pattern(/^\d+[smhd]$/).default('15m'),
-  JWT_REFRESH_SECRET: Joi.string().min(16).required(),
   JWT_REFRESH_TTL: Joi.string().pattern(/^\d+[smhd]$/).default('30d'),
 
   AI_PROVIDER: Joi.string().valid('mock', 'openai').default('mock'),

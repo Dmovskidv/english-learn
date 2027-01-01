@@ -32,7 +32,7 @@ export function DashboardPage() {
   }
 
   if (signedIn && meQuery.data) {
-    return <SignedInDashboard overviewQuery={overviewQuery} name={meQuery.data.displayName} />;
+    return <SignedInDashboard overviewQuery={overviewQuery} name={meQuery.data.name} />;
   }
 
   if (!signedIn && meQuery.isPending) {

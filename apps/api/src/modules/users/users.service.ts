@@ -1,12 +1,13 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
+import { isUniqueViolation } from '../../common/db.util';
 import { User } from './user.entity';
 
 export interface CreateUserInput {
   email: string;
-  passwordHash: string;
-  displayName: string;
+  password: string;
+  name: string;
 }
 
 @Injectable()
@@ -27,14 +28,22 @@ export class UsersService {
   async createUser(input: CreateUserInput): Promise<User> {
     const user = this.users.create({
       email: input.email.trim().toLowerCase(),
-      passwordHash: input.passwordHash,
-      displayName: input.displayName.trim(),
+      password: input.password,
+      name: input.name.trim(),
     });
-    return this.users.save(user);
+    try {
+      return await this.users.save(user);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        // Concurrent registration raced past findByEmail: the unique index UQ_users_email won.
+        throw new ConflictException('Email is already registered');
+      }
+      throw error;
+    }
   }
 
-  async updatePreferredLanguage(userId: string, language: string): Promise<User | null> {
-    const user = await this.users.preload({ id: userId, preferredLanguage: language });
+  async updateLanguage(userId: string, language: string): Promise<User | null> {
+    const user = await this.users.preload({ id: userId, language });
     return user ? this.users.save(user) : null;
   }
 }

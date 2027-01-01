@@ -36,8 +36,8 @@ export function SettingsPage() {
         <section className="mt-4 rounded-lg border bg-card p-4">
           <h2 className="mb-2 font-semibold">{t('settings.profile')}</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">{t('auth.displayName')}</dt>
-            <dd>{user.displayName}</dd>
+            <dt className="text-muted-foreground">{t('auth.name')}</dt>
+            <dd>{user.name}</dd>
             <dt className="text-muted-foreground">{t('auth.email')}</dt>
             <dd>{user.email}</dd>
           </dl>

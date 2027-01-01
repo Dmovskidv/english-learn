@@ -6,7 +6,7 @@ import { setGuestMode } from '../features/guest/guest-mode';
 export interface RegisterInput {
   email: string;
   password: string;
-  displayName: string;
+  name: string;
 }
 
 export interface LoginInput {
@@ -17,7 +17,7 @@ export interface LoginInput {
 async function persistSession(session: AuthSession): Promise<AuthSession> {
   setAccessToken(session.accessToken);
   setGuestMode(false);
-  applyUserLanguage(session.user.preferredLanguage);
+  applyUserLanguage(session.user.language);
   return session;
 }
 
@@ -39,7 +39,7 @@ export const authApi = {
   updateLanguage: (language: UiLanguage): Promise<UserProfile> =>
     request<UserProfile>('users/me', {
       method: 'PATCH',
-      body: JSON.stringify({ preferredLanguage: language }),
+      body: JSON.stringify({ language }),
     }),
 
   logout: async (): Promise<void> => {

@@ -23,6 +23,7 @@ import { AuthResponseDto, UserProfileDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard, AuthUser } from './guards/jwt-auth.guard';
+import { CsrfOriginGuard } from './guards/csrf-origin.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
 const AUTH_THROTTLE = { default: { limit: 20, ttl: 60_000 } } as const;
@@ -92,6 +93,7 @@ export class AuthController {
 
   /** Rotates the refresh session and returns a new access token. */
   @ApiCookieAuth(REFRESH_COOKIE)
+  @UseGuards(CsrfOriginGuard)
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<AuthResponseDto> {
@@ -106,6 +108,7 @@ export class AuthController {
   }
 
   /** Revokes the current refresh session and clears the cookie. */
+  @UseGuards(CsrfOriginGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {

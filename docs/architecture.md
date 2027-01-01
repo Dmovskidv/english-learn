@@ -54,7 +54,7 @@ Bearer + refresh-token hybrid, documented here per spec §6.1:
 
 | Entity            | Owner scoping                        | Notes                                                        |
 | ----------------- | ------------------------------------ | ------------------------------------------------------------ |
-| `User`            | —                                    | `passwordHash` never leaves the server                       |
+| `User`            | —                                    | `password` (Argon2id hash) never leaves the server           |
 | `RefreshSession`  | `userId` FK (CASCADE)                | Phase 1: only SHA-256 hash of the opaque refresh token; rotation + reuse detection |
 | `Vocabulary`      | `userId` FK                          | unique `(userId, normalizedWord)`; indexes for list queries  |
 | `LearningSession` | `userId` FK (CASCADE)               | mode, counters, started/completed timestamps (Phase 4)       |
