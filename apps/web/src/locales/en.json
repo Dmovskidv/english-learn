@@ -242,6 +242,9 @@
     "profile": "Profile",
     "guestNote": "You are in Guest mode. Settings apply to this browser only."
   },
+  "server": {
+    "waking": "Server is waking up... — this can take up to a minute on the first request after a period of inactivity"
+  },
   "health": {
     "title": "API status",
     "loading": "Checking connection…",

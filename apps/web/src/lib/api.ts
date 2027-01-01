@@ -1,5 +1,53 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
+// --- Server wake-up tracking ---
+// The backend on the Render free tier spins down after inactivity; the first
+// request then hangs up to ~60s while the instance wakes up. Track that state
+// so the UI can show a "server is waking up" indicator instead of silence.
+
+export type ServerStatus = 'idle' | 'waking' | 'awake';
+
+/** How long a request may hang before we assume the server is waking up. */
+const WAKE_HINT_DELAY_MS = 4000;
+
+let serverStatus: ServerStatus = 'idle';
+const serverStatusListeners = new Set<(status: ServerStatus) => void>();
+
+export function getServerStatus(): ServerStatus {
+  return serverStatus;
+}
+
+export function onServerStatus(listener: (status: ServerStatus) => void): () => void {
+  serverStatusListeners.add(listener);
+  return () => {
+    serverStatusListeners.delete(listener);
+  };
+}
+
+function setServerStatus(status: ServerStatus): void {
+  if (serverStatus === 'awake' || serverStatus === status) {
+    return;
+  }
+  serverStatus = status;
+  for (const listener of serverStatusListeners) {
+    listener(status);
+  }
+}
+
+/** Fire-and-forget health ping: starts waking the backend while the user is on the page. */
+export function pingServer(): void {
+  if (serverStatus === 'awake') {
+    return;
+  }
+  void fetch(`${API_URL}/health`, { credentials: 'include' })
+    .then((response) => {
+      if (response.ok) {
+        setServerStatus('awake');
+      }
+    })
+    .catch(() => undefined);
+}
+
 /**
  * Access token lives in memory only (never localStorage). It is restored
  * after a page reload by silently calling POST /auth/refresh, which uses
@@ -30,7 +78,12 @@ async function parseError(response: Response): Promise<Error> {
   return new Error(text);
 }
 
-async function request<T>(path: string, init: RequestInit = {}, allowRetry = true): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  allowRetry = true,
+  networkRetry = false,
+): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) {
     headers.set('Content-Type', 'application/json');
@@ -39,7 +92,20 @@ async function request<T>(path: string, init: RequestInit = {}, allowRetry = tru
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  const response = await fetch(`${API_URL}/${path}`, { ...init, headers, credentials: 'include' });
+  const wakeTimer = setTimeout(() => setServerStatus('waking'), WAKE_HINT_DELAY_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/${path}`, { ...init, headers, credentials: 'include' });
+  } catch (error) {
+    // Render can drop the very first request after a cold start — retry once.
+    if (!networkRetry && error instanceof TypeError) {
+      return request<T>(path, init, allowRetry, true);
+    }
+    throw error;
+  } finally {
+    clearTimeout(wakeTimer);
+  }
+  setServerStatus('awake');
 
   // Transparently recover from an expired access token by refreshing once.
   if (response.status === 401 && allowRetry && accessToken !== null) {
